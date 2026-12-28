@@ -158,6 +158,7 @@ export function SideNav({
           type="search"
           className="nav-search"
           value={query}
+          maxLength={100}
           placeholder={kid ? 'さがす（れい: かぎ）' : '検索（例: QUIC）'}
           aria-label={kid ? 'レッスンを さがす' : 'レッスンを検索'}
           onChange={(e) => setQuery(e.target.value)}

@@ -89,6 +89,7 @@ npm run build    # 型チェック + 本番ビルド（dist/）
 ## Vercel へのデプロイ
 
 Vite の静的サイトなので、リポジトリを Vercel にインポートするだけで動きます（`vercel.json` 同梱）。
+セキュリティヘッダー（CSP など）も `vercel.json` にあります。外部から読みこむものを増やすときは、CSP にその場所を足してください。
 
 - Framework Preset: Vite
 - Build Command: `npm run build`
