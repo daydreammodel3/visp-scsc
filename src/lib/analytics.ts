@@ -21,11 +21,16 @@ function gtag(..._args: unknown[]) {
   window.dataLayer!.push(arguments);
 }
 
-function load() {
+/**
+ * 計測を始める。はじめの1回は、Google のプログラムが自分で数える（send_page_view: false は効かない）。
+ * その1回をプロトコルの分にするため、名前は 'js' より先に伝える。
+ */
+function load(view: object) {
   window.dataLayer = [];
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false, ...view });
   gtag('js', new Date());
-  gtag('config', GA_ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', GA_ID);
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
@@ -42,8 +47,12 @@ export function pauseAnalytics(paused: boolean) {
 /** プロトコルが開かれたことを送る。URL の # から後ろは集計に出ないので、/名前 のような形にする */
 export function countView(id: string, name: string) {
   if (!GA_ID || window.location.hostname !== HOST || id === last) return;
-  if (!last) load();
+  const view = { page_location: `https://${HOST}/${id}`, page_title: name };
+  if (last) {
+    gtag('set', view);
+    gtag('event', 'page_view');
+  } else {
+    load(view);
+  }
   last = id;
-  gtag('set', { page_location: `https://${HOST}/${id}`, page_title: name });
-  gtag('event', 'page_view');
 }
