@@ -11,6 +11,7 @@ import { StepDetail } from './components/StepDetail';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useNavDrawer } from './hooks/useNavDrawer';
 import { usePlayback } from './hooks/usePlayback';
+import { countView, GA_ID, pauseAnalytics } from './lib/analytics';
 import { compareLength } from './lib/route';
 import { UI, loadMode, saveMode, type Mode } from './lib/text';
 
@@ -26,6 +27,12 @@ export default function App() {
   const current = route.step;
 
   useEffect(() => saveMode(mode), [mode]);
+  useEffect(() => {
+    pauseAnalytics(mode === 'kid');
+    if (mode === 'kid') return;
+    if (preset) countView(`compare/${preset.id}`, `比較: ${preset.name}`);
+    else countView(protocol.id, protocol.name);
+  }, [mode, preset, protocol]);
   const ui = UI[mode];
 
   const goTo = useCallback((n: number) => setRoute((r) => ({ ...r, step: Math.min(Math.max(n, 0), total) })), [setRoute, total]);
@@ -104,6 +111,16 @@ export default function App() {
             <abbr title="VISualize communication Protocols as Small, Cute, Stylized Characters.">VISP-SCSC</abbr> — <b>VIS</b>ualize
             communication <b>P</b>rotocols as <b>S</b>mall, <b>C</b>ute, <b>S</b>tylized <b>C</b>haracters.
           </p>
+          {GA_ID && (
+            <p className="credit">
+              {mode === 'kid'
+                ? 'こどもむけの ひょうじでは、ひらいた かずを かぞえていないよ。'
+                : 'どのプロトコルが見られているかを知るため、Google アナリティクス（Cookie を使います）を使っています。検索ボックスに入れた文字は送りません。こども向けの表示では使いません。'}{' '}
+              <a href="https://policies.google.com/technologies/partner-sites?hl=ja">
+                {mode === 'kid' ? 'おとなの ひとへ：Google の せつめい' : 'Google での情報の使われかた'}
+              </a>
+            </p>
+          )}
           <SeriesLinks current="visp" />
         </div>
       </div>

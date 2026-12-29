@@ -643,6 +643,9 @@ button {
 .credit b {
   color: var(--accent-ink);
 }
+.credit a {
+  color: inherit;
+}
 
 .bubble-adult {
   background: #fbf9f5;
